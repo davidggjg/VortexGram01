@@ -1327,6 +1327,9 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
     private final static int recent_actions = 103;
     private final static int encryption_key = 104;
     private final static int show_pinned = 105;
+    // VortexGram: archive this chat's history while still a member
+    private final static int vortex_archive_chat = 106;
+    private final static int vortex_download_all_media = 107;
 
     private final static int id_chat_compose_panel = 1000;
 
@@ -3058,6 +3061,16 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                     }
                 } else if (id == mute) {
                     toggleMute(false);
+                } else if (id == vortex_download_all_media) {
+                    startBulkMediaDownload();
+                } else if (id == vortex_archive_chat) {
+                    com.radolyn.ayugram.messages.AyuArchiveController.getInstance().archiveDialog(
+                            currentAccount, dialog_id,
+                            com.radolyn.ayugram.database.entities.ArchivedDialog.REASON_SAVED);
+                    BulletinFactory.of(ChatActivity.this)
+                            .createSimpleBulletin(R.raw.chats_archive,
+                                    LocaleController.getString(R.string.VortexArchiveThisChatDone))
+                            .show();
                 } else if (id == add_shortcut) {
                     try {
                         getMediaDataController().installShortcut(currentUser.id);
@@ -3488,6 +3501,11 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
                 headerItem.lazilyAddSubItem(report, R.drawable.msg_report, LocaleController.getString("ReportChat", R.string.ReportChat));
             }
             headerItem.lazilyAddSubItem(to_beginning, R.drawable.msg_to_beginning, LocaleController.getString("ToBeginning", R.string.ToBeginning));
+            if (currentChat != null && com.radolyn.ayugram.AyuConfig.archiveLeftChats) {
+                // VortexGram: capture the history now, so it survives being removed later.
+                headerItem.lazilyAddSubItem(vortex_archive_chat, R.drawable.msg_archive, LocaleController.getString(R.string.VortexArchiveThisChat));
+                headerItem.lazilyAddSubItem(vortex_download_all_media, R.drawable.msg_download, LocaleController.getString(R.string.VortexDownloadAllMedia));
+            }
             if (currentChat != null && (ChatObject.canUserDoAction(currentChat, ChatObject.ACTION_PIN) || ChatObject.isChannel(currentChat)) || currentEncryptedChat == null && currentUser != null) {
                 headerItem.lazilyAddSubItem(show_pinned, R.drawable.msg_pin, LocaleController.getString("PinnedMessage", R.string.PinnedMessage));
             }
@@ -18857,9 +18875,77 @@ public class ChatActivity extends BaseFragment implements NotificationCenter.Not
         }
     }
 
+    /**
+     * VortexGram: grabs every photo and video in this chat and keeps them in
+     * the archive.
+     *
+     * Deliberately starts on the first tap with no confirmation step: in a chat
+     * that removes you after a few seconds, a confirmation dialog costs more
+     * time than the whole run has.
+     */
+    private void startBulkMediaDownload() {
+        if (getParentActivity() == null || currentChat == null) {
+            return;
+        }
+        if (com.radolyn.ayugram.messages.AyuBulkDownloader.isRunning()) {
+            BulletinFactory.of(ChatActivity.this)
+                    .createErrorBulletin(LocaleController.getString(R.string.VortexDownloadAllRunning))
+                    .show();
+            return;
+        }
+        BulletinFactory.of(ChatActivity.this)
+                .createSimpleBulletin(R.raw.chats_archive,
+                        LocaleController.getString(R.string.VortexDownloadAllScanning))
+                .show();
+
+        com.radolyn.ayugram.messages.AyuBulkDownloader.start(currentAccount, dialog_id,
+                new com.radolyn.ayugram.messages.AyuBulkDownloader.Listener() {
+                    private boolean announced;
+
+                    @Override
+                    public void onFound(int totalQueued) {
+                        if (announced) {
+                            return;
+                        }
+                        announced = true;
+                        AndroidUtilities.runOnUIThread(() -> {
+                            if (getParentActivity() == null) {
+                                return;
+                            }
+                            BulletinFactory.of(ChatActivity.this)
+                                    .createSimpleBulletin(R.raw.chats_archive,
+                                            LocaleController.formatString("VortexDownloadAllStarted",
+                                                    R.string.VortexDownloadAllStarted, totalQueued))
+                                    .show();
+                        });
+                    }
+
+                    @Override
+                    public void onFailed(String reason) {
+                        AndroidUtilities.runOnUIThread(() -> {
+                            if (getParentActivity() == null) {
+                                return;
+                            }
+                            BulletinFactory.of(ChatActivity.this)
+                                    .createErrorBulletin(LocaleController.getString(R.string.VortexDownloadAllFailed))
+                                    .show();
+                        });
+                    }
+                });
+    }
+
     private int sponsoredMessagesPostsBetween;
     private boolean sponsoredMessagesAdded;
     private void addSponsoredMessages(boolean animated) {
+        // VortexGram: when ads are disabled, never even ask the server for them.
+        if (AyuConfig.disableAds) {
+            sponsoredMessagesAdded = true;
+            sponsoredMessagesPostsBetween = 0;
+            if (notPushedSponsoredMessages != null) {
+                notPushedSponsoredMessages.clear();
+            }
+            return;
+        }
         if (sponsoredMessagesAdded || chatMode != 0 || !ChatObject.isChannel(currentChat) || !forwardEndReached[0] || getUserConfig().isPremium()) {
             return;
         }

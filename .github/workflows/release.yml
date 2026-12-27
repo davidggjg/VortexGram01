@@ -1,10 +1,15 @@
 name: Build release APK
+
+# Manual only. Work-in-progress pushes are checked by compile.yml instead,
+# so an installable APK is produced only when one is deliberately requested.
 on:
-  push:
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     env:
       CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
       CCACHE_NOHASHDIR: "true"
@@ -21,8 +26,8 @@ jobs:
         with:
           path: ./API_KEYS
           contents: |
-            APP_ID = 6
-            APP_HASH = "eb06d4abfb49dc3eeb1aeb98ae0f581e"
+            APP_ID = 32144116
+            APP_HASH = "c904cd8020adaa7ff2cb6e76c6aeda0b"
             MAPS_V2_API = ${{ secrets.MAPS_KEY }}
             
             SIGNING_KEY_PASSWORD = ${{ secrets.CERT_KEY }}
@@ -56,8 +61,16 @@ jobs:
           key: ccache
           restore-keys: ccache
 
+      # android-actions/setup-android fails on current runners: it tries to
+      # install the long-obsolete 'tools' package. The runner image already
+      # ships an Android SDK, so use it directly.
       - name: Setup Android SDK Tools
-        uses: android-actions/setup-android@v2
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> $GITHUB_ENV
+          yes | "$ANDROID_SDK_ROOT"/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null || true
+          "$ANDROID_SDK_ROOT"/cmdline-tools/latest/bin/sdkmanager \
+            "platforms;android-33" "build-tools;33.0.1" \
+            "ndk;21.4.7075529" "cmake;3.22.1"
 
       - name: Prepare Environment
         run: |
@@ -93,3 +106,18 @@ jobs:
         with:
           name: Release APK
           path: TMessagesProj/build/outputs/apk/afat/release/*.apk
+
+      # Artifacts download as a zip and need a GitHub login, which is awkward on
+      # a phone. A release asset is a plain .apk anyone can tap and install.
+      - name: Publish APK as a release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          APK=$(ls TMessagesProj/build/outputs/apk/afat/release/*.apk | head -1)
+          TAG="build-${{ github.run_number }}"
+          echo "Publishing $APK as $TAG"
+          gh release create "$TAG" "$APK" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "VortexGram $TAG" \
+            --notes "Built from ${{ github.ref_name }} at ${{ github.sha }}. Installs over your existing VortexGram: same application id and signing key, so your data is kept."

@@ -30,6 +30,7 @@ public class AyuConfig {
     public static boolean useScheduledMessages;
     public static boolean saveDeletedMessages;
     public static boolean saveMessagesHistory;
+    public static boolean archiveLeftChats;
 
     public static boolean saveMedia;
     public static boolean saveMediaInPrivateChats;
@@ -43,6 +44,7 @@ public class AyuConfig {
 
     public static boolean markReadAfterSend;
     public static boolean keepAliveService;
+    public static boolean backgroundTransfers;
     public static boolean disableAds;
     public static boolean localPremium;
     public static boolean regexFiltersEnabled;
@@ -82,6 +84,9 @@ public class AyuConfig {
             saveDeletedMessages = preferences.getBoolean("saveDeletedMessages", true);
             saveMessagesHistory = preferences.getBoolean("saveMessagesHistory", true);
 
+            // ~ Archived chats (groups/channels you left or were removed from)
+            archiveLeftChats = preferences.getBoolean("archiveLeftChats", true);
+
             // ~ Message saving preferences
             saveMedia = preferences.getBoolean("saveMedia", true);
             saveMediaInPrivateChats = preferences.getBoolean("saveMediaInPrivateChats", true);
@@ -96,6 +101,7 @@ public class AyuConfig {
 
             // ~ Useful features
             keepAliveService = preferences.getBoolean("keepAliveService", true);
+            backgroundTransfers = preferences.getBoolean("backgroundTransfers", true);
             disableAds = preferences.getBoolean("disableAds", true);
             localPremium = preferences.getBoolean("localPremium", false);
             regexFiltersEnabled = preferences.getBoolean("regexFiltersEnabled", false);

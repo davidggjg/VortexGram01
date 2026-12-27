@@ -103,4 +103,41 @@
   <string name="SecretMessageTecno">Tecno phones are the best.</string>
   <string name="SecretMessageXiaomiSuccess">You\'re using a good phone.</string>
   <string name="SecretMessageXiaomiFailure">Install custom ROM.</string>
+  <!-- Archived chats -->
+  <string name="VortexArchivedChats">Archived chats</string>
+  <string name="VortexArchivedChatsInfo">Groups and channels you left, or were removed from. Their history stays here after Telegram drops it.</string>
+  <string name="VortexArchivedChatsEmpty">Nothing archived yet</string>
+  <string name="VortexArchivedChatsEmptyInfo">When you leave a group or channel, or one removes you, its history is kept here automatically.</string>
+  <string name="VortexArchivedChatsHeader">Kept history</string>
+  <string name="VortexArchiveLeftChats">Keep history of chats I leave</string>
+  <string name="VortexArchiveLeftChatsInfo">Saves a group or channel\'s history before Telegram deletes it, so you can still read it after leaving or being removed.</string>
+  <string name="VortexArchiveThisChat">Keep history in archive</string>
+  <string name="VortexArchiveThisChatDone">History is being archived</string>
+  <string name="VortexArchivedChatReasonLeft">You left</string>
+  <string name="VortexArchivedChatReasonSaved">Kept by you</string>
+  <string name="VortexArchivedChatReasonRemoved">You were removed</string>
+  <string name="VortexArchivedChatReasonDeleted">Chat deleted</string>
+  <string name="VortexArchivedChatMessagesCount">%1$d messages</string>
+  <string name="VortexArchivedChatMediaMissing">Media was never downloaded, so it could not be kept</string>
+  <string name="VortexArchivedChatOpenMedia">Open</string>
+  <string name="VortexArchivedChatDelete">Remove from archive</string>
+  <string name="VortexArchivedChatDeleteConfirm">Delete the kept history of %1$s? This cannot be undone.</string>
+  <string name="VortexArchivedChatEmptyMessages">No messages were kept for this chat</string>
+  <!-- Background transfers -->
+  <string name="VortexBackgroundTransfers">Keep transfers running in background</string>
+  <string name="VortexBackgroundTransfersInfo">Holds a notification while a download or upload is in progress, so Android does not freeze it when you leave the app. Large files no longer fail when you switch away.</string>
+  <string name="VortexTransferDownloading">Downloading %1$d file(s)</string>
+  <string name="VortexTransferUploading">Uploading %1$d file(s)</string>
+  <string name="VortexTransferBoth">Downloading %1$d, uploading %2$d file(s)</string>
+  <!-- Bulk media download -->
+  <string name="VortexDownloadAllMedia">Download all photos and videos</string>
+  <string name="VortexDownloadAllScanning">Grabbing all media…</string>
+  <string name="VortexDownloadAllNothing">No photos or videos found here</string>
+  <string name="VortexDownloadAllConfirmTitle">Download all media</string>
+  <string name="VortexDownloadAllConfirm">%1$d files, about %2$s. They will be downloaded and kept in the archive, so they stay available even if you lose access to this chat.</string>
+  <string name="VortexDownloadAllStarted">Downloading %1$d files</string>
+  <string name="VortexDownloadAllRunning">A bulk download is already running</string>
+  <string name="VortexDownloadAllDone">Archived %1$d files</string>
+  <string name="VortexDownloadAllFailed">Could not list the media in this chat</string>
+  <string name="VortexDownloadNow">Download</string>
 </resources>
